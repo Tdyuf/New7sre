@@ -4,64 +4,116 @@
 <meta charset="UTF-8">
 <title>تقديم تيم 7sre</title>
 <style>
-body{
-margin:0;
-font-family:Arial;
-background:url("https://i.imgur.com/9QZ7F9N.jpeg") no-repeat center center fixed;
-background-size:cover;
-color:white;
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#4caf50,#2e7d32);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
 }
-.box{
-max-width:500px;
-margin:60px auto;
-background:rgba(0,0,0,0.75);
-padding:20px;
-border-radius:12px;
-box-shadow:0 0 20px #000;
+.box {
+  background: rgba(0,0,0,0.75);
+  padding:25px;
+  border-radius:12px;
+  max-width:500px;
+  width:90%;
+  box-shadow:0 0 15px #000;
+  text-align:center;
 }
-h1{
-text-align:center;
-color:#55ff55;
+h1 { color:#55ff55; margin-bottom:20px; }
+input,textarea,button {
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:6px;
+  border:none;
+  font-size:14px;
 }
-input,textarea,button{
-width:100%;
-margin:6px 0;
-padding:10px;
-border:none;
-border-radius:6px;
-font-size:14px;
-}
-input,textarea{
-background:#222;
-color:white;
-}
-button{
-background:#55ff55;
-color:#000;
-font-weight:bold;
-cursor:pointer;
-}
-button:hover{
-background:#3fd43f;
-}
+input,textarea { background:#222; color:white; }
+button { background:#55ff55; color:#000; font-weight:bold; cursor:pointer; }
+button:hover { background:#3fd43f; }
+#decision { margin-top:20px; font-size:18px; font-weight:bold; }
+.decision-btn { width:48%; margin:1%; }
 </style>
 </head>
 <body>
-
 <div class="box">
 <h1>تقديم تيم 7sre</h1>
-
-<form>
-<input type="text" placeholder="اسمك">
-<input type="text" placeholder="الدولة">
-<input type="text" placeholder="الجنس">
-<input type="text" placeholder="اسمك في ماينكرافت">
-<input type="text" placeholder="يوزرك ديسكورد">
-<textarea placeholder="خبراتك / سبب التقديم"></textarea>
-<button type="submit">إرسال</button>
+<form id="applyForm">
+<input type="text" placeholder="اسمك" id="name" required>
+<input type="text" placeholder="الدولة" id="country" required>
+<input type="text" placeholder="الجنس" id="gender" required>
+<input type="text" placeholder="اسمك في ماينكرافت" id="mcname" required>
+<input type="text" placeholder="يوزرك ديسكورد" id="discord" required>
+<textarea placeholder="خبراتك / سبب التقديم" id="experience" required></textarea>
+<button type="submit">إرسال التقديم</button>
 </form>
 
+<div id="decision" style="display:none;">
+<button class="decision-btn" id="acceptBtn">قبول</button>
+<button class="decision-btn" id="rejectBtn">رفض</button>
+<div id="result" style="margin-top:15px; font-size:20px;"></div>
+</div>
 </div>
 
+<script>
+const webhookURL = "https://discord.com/api/webhooks/1447685918235430943/r0JlwI6E3BQqi82nwRR0yJtur3K0i-Nt5GAwVuI_c7vN7rr-M3GZoLOHlQnUYz-eJeeY";
+
+const form = document.getElementById("applyForm");
+const decisionDiv = document.getElementById("decision");
+const resultDiv = document.getElementById("result");
+const acceptBtn = document.getElementById("acceptBtn");
+const rejectBtn = document.getElementById("rejectBtn");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("name").value;
+  const country = document.getElementById("country").value;
+  const gender = document.getElementById("gender").value;
+  const mcname = document.getElementById("mcname").value;
+  const discord = document.getElementById("discord").value;
+  const experience = document.getElementById("experience").value;
+
+  fetch(webhookURL, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({
+      username: "تقديم جديد",
+      embeds:[{
+        title:"تقديم تيم 7sre",
+        color: 65280,
+        fields:[
+          {name:"الاسم", value:name},
+          {name:"الدولة", value:country},
+          {name:"الجنس", value:gender},
+          {name:"اسم ماينكرافت", value:mcname},
+          {name:"ديسكورد", value:discord},
+          {name:"خبرات / سبب التقديم", value:experience}
+        ],
+        timestamp: new Date()
+      }]
+    })
+  }).then(()=>{
+    form.style.display="none";
+    decisionDiv.style.display="block";
+  }).catch((err)=>{
+    alert("حدث خطأ، حاول مرة ثانية");
+    console.error(err);
+  });
+});
+
+acceptBtn.addEventListener("click",()=>{
+  resultDiv.style.color="#00ff00";
+  resultDiv.textContent="تم قبول تقديمك ✅";
+});
+
+rejectBtn.addEventListener("click",()=>{
+  resultDiv.style.color="#ff0000";
+  resultDiv.textContent="تم رفض تقديمك ❌";
+});
+</script>
 </body>
 </html>
